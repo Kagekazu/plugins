@@ -21,10 +21,10 @@
             "OCH"
         ],
         "DalamudApiLevel": 15,
-        "AssemblyVersion": "4.4.0.5",
+        "AssemblyVersion": "4.4.0.6",
         "DownloadLinkInstall": "https://github.com/OhKannaDuh/BOCCHI/releases/latest/download/latest.zip",
         "DownloadLinkUpdate": "https://github.com/OhKannaDuh/BOCCHI/releases/latest/download/latest.zip",
-        "DownloadCount": 292293,
-        "LastUpdated": 1796081704551
+        "DownloadCount": 293744,
+        "LastUpdated": 1796136127872
     }
 ]
