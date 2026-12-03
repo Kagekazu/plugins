@@ -21,6 +21,13 @@ export class GitHubClient {
     return "GitHubClient";
   }
 
+  // Unauthenticated GitHub API calls are limited to 60 per hour; set
+  // MANIFEST_GITHUB_TOKEN (e.g. MANIFEST_GITHUB_TOKEN="$(gh auth token)") to avoid that limit.
+  private get headers(): Record<string, string> {
+    const token = process.env.MANIFEST_GITHUB_TOKEN;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   private getApiBase(): string {
     const [owner, repo] = this.repoUrl
       .replace("https://github.com/", "")
@@ -35,9 +42,10 @@ export class GitHubClient {
 
     while (true) {
       const url = `${this.getApiBase()}/releases?per_page=${perPage}&page=${page}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: this.headers });
 
-      if (!res.ok) throw new Error(`Failed to fetch releases from ${url}`);
+      if (!res.ok)
+        throw new Error(`Failed to fetch releases from ${url} (HTTP ${res.status})`);
 
       const data = (await res.json()) as Release[];
       releases.push(...data);
@@ -76,8 +84,9 @@ export class GitHubClient {
     publishedAt: number;
   } | null> {
     const url = `${this.getApiBase()}/releases`;
-    const res = await fetch(url);
-    if (!res.ok) return null;
+    const res = await fetch(url, { headers: this.headers });
+    if (!res.ok)
+      throw new Error(`Failed to fetch releases from ${url} (HTTP ${res.status})`);
 
     const releases: Release[] = (await res.json()) as Release[];
 

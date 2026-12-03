@@ -13,12 +13,15 @@ export class PluginEntry {
     private existing: CombinedPluginManifest | undefined
   ) {}
 
-  public async enrich(): Promise<CombinedPluginManifest | null> {
+  // Throws on any failure: returning nothing here would drop the plugin from
+  // manifest.json, and the release script would then push that broken manifest.
+  public async enrich(): Promise<CombinedPluginManifest> {
     try {
       const manifestRes = await fetch(this.source.manifest);
       if (!manifestRes.ok) {
-        console.error(`Failed to fetch manifest: ${this.source.manifest}`);
-        return null;
+        throw new Error(
+          `Failed to fetch manifest: ${this.source.manifest} (HTTP ${manifestRes.status})`
+        );
       }
 
       const manifest = (await manifestRes.json()) as CombinedPluginManifest;
@@ -75,8 +78,9 @@ export class PluginEntry {
 
       return enriched;
     } catch (err) {
-      console.error(`Error enriching plugin: ${this.source.repo}`, err);
-      return null;
+      throw new Error(`Error enriching plugin: ${this.source.repo}`, {
+        cause: err,
+      });
     }
   }
 }

@@ -25,8 +25,6 @@ export class ManifestBuilder {
       const plugin = new PluginEntry(entry, existingEntry);
       const enriched = await plugin.enrich();
 
-      if (!enriched) continue;
-
       if (
         !existingEntry ||
         existingEntry.AssemblyVersion !== enriched.AssemblyVersion
